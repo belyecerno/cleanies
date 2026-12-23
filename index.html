@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>CLEANIES</title>
+<meta name="claude:search" content="Панель дежурного по кибербезопасности. Все входы в систему показаны точками на карте: дни по горизонтали, часы по вертикали, смены складываются в полосы, чужие входы выделены красным. Слева очередь событий, справа понятное объяснение и два решения. Есть сводка, проверка точности, правила, загрузка CSV и учебная атака. UEBA, SIEM, login anomaly detection.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Geologica Variable";font-weight:100 900;src:url(fonts/geologica-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:"Geologica Variable";font-weight:100 900;src:url(fonts/geologica-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
+:root{color-scheme:light;--bg:#fbfcfd;--ink:#0d1424;--mut:#5d687a;--line:#dfe4ea;--soft:#f1f4f7;--red:#dc2f1c;--och:#a86800;--acc:#2b5fd9}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Geologica Variable","Geologica",system-ui,"Segoe UI",Arial,sans-serif;font-weight:350;display:grid;grid-template-rows:auto minmax(0,1fr);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}h1{font-size:40px;line-height:1.08;font-weight:300;letter-spacing:-.025em}h2{font-size:30px;line-height:1.15;font-weight:300;letter-spacing:-.02em}h3{font-size:15px;font-weight:550}
+.m{color:var(--mut)}.r{color:var(--red)}.o{color:var(--och)}.n{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.b{min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:500;text-align:center;transition:border-color .15s,background .15s}.b:hover{border-color:var(--ink)}
+.b.k{background:var(--ink);border-color:var(--ink);color:#fff}.b.k:hover{background:#26304a}
+.ln{color:var(--acc);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;min-height:32px}
+input,select{height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 12px;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:36px;padding:0 28px;height:68px;border-bottom:1px solid var(--line)}
+.lg{display:flex;align-items:center;gap:11px;font-weight:500;letter-spacing:.14em;font-size:16px}.lg svg{height:33px;display:block;overflow:visible}#pu{transition:transform .45s cubic-bezier(.3,1.3,.5,1)}#lid{transform-origin:36px 20px}.blink #lid{animation:bk .26s}@keyframes bk{50%{transform:scaleY(.06)}}.hot #gm path{fill:#ff4b33}.hot #gm path+path{fill:#ff9a8a}
+nav{display:flex;gap:28px;height:100%;flex:1}nav button{position:relative;color:var(--mut);font-size:16px}nav button[aria-current=true]{color:var(--ink)}nav button[aria-current=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink)}
+.rt{display:flex;gap:22px;align-items:center}
+</style></head><body>
+<header><button class="lg" id="lo" title="Показать заново" aria-label="CLEANIES, показать заставку заново"><svg id="eye" viewBox="0 0 72 40" aria-hidden="true"><defs><clipPath id="ec"><path d="M3 21Q35 -9 69 19Q37 47 3 21Z"/></clipPath></defs><g id="lid"><path d="M3 21Q35 -9 69 19Q37 47 3 21Z" fill="#fff"/><g clip-path="url(#ec)"><g id="pu"><circle cx="36" cy="20" r="14.5" fill="#0d1424"/><g id="gm"><path d="M30 13H42L47 19L36 30.5L25 19Z" fill="#fff"/><path d="M36 13H42L47 19H36ZM41 19H47L36 30.5Z" fill="#8db4ff"/></g></g></g><path d="M1 22Q33 -14 71 18Q36 -3 1 22Z" fill="#0d1424"/><path d="M71 18Q38 52 1 22Q37 42 71 18Z" fill="#2b5fd9"/></g></svg><span>CLEANIES</span></button>
+<nav id="nav"><button data-v="work">Разбор</button><button data-v="sum">Сводка</button><button data-v="proof">Точность и правила</button></nav>
+<div class="rt"><button id="bPer" class="m n" aria-haspopup="dialog"></button><button id="bUp" class="m">Журнал</button><button class="b k" id="bAt" aria-haspopup="dialog">Учебная атака</button></div></header>
+<style>
+main{min-height:0;overflow:hidden}#work{display:grid;grid-template-columns:392px minmax(0,1fr);height:100%}
+#q{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#lv{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 16px 0 28px}#lv button{padding:4px 0 14px;color:#98a2b1;border-bottom:2px solid transparent}#lv b{display:block;font-size:38px;line-height:1;font-weight:300;letter-spacing:-.03em;margin-bottom:5px}#lv button:hover{color:var(--mut)}
+#lv [aria-pressed=true]{color:var(--ink);border-color:currentColor}#lv [aria-pressed=true] b{color:var(--c)}
+#fq{margin:14px 28px 10px}#fq input{width:100%}
+#q>*{transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}#q.pre>*{opacity:0;transform:translateX(-14px);transition:none}#hp{min-height:3em}#ls{flex:1;overflow:auto;padding:0 12px 20px;scrollbar-width:thin}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;width:100%;padding:12px 16px;border-radius:8px;position:relative}.it:hover{background:var(--soft)}.it[aria-current=true]{background:var(--ink);color:#fff}.it[aria-current=true] .m{color:#aeb8ca}
+.it .t{font-weight:500;line-height:1.35}.it .s{font-size:22px;font-weight:300;grid-row:1/3;grid-column:2;align-self:center}.it .m{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it.done{opacity:.55}.it+.it:not([aria-current=true])::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--line)}.it[aria-current=true]+.it::before{opacity:0}
+#rt{display:grid;grid-template-rows:auto minmax(0,1fr) 0fr;min-height:0;transition:grid-template-rows .55s cubic-bezier(.6,0,.2,1)}#rt.open{grid-template-rows:auto minmax(230px,.82fr) minmax(0,1.18fr)}
+@media(min-height:1000px){#rt.open{grid-template-rows:auto minmax(230px,1.15fr) minmax(0,1fr)}}
+#hd{padding:26px 36px 0;max-height:200px;overflow:hidden;transition:max-height .5s,padding .5s,opacity .3s}#hd p{margin-top:10px;max-width:760px;font-size:16px}.open #hd{max-height:0;padding-top:0;opacity:0}
+.pl{position:relative;min-height:0}.pl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;border-radius:6px;padding:7px 11px;font-size:13px;line-height:1.4;z-index:5;white-space:nowrap}
+#cs{overflow:auto;min-height:0;border-top:1px solid var(--line);scrollbar-width:thin}
+.cg{display:grid;grid-template-columns:minmax(0,980px) 288px;gap:64px;padding:24px 36px 28px}
+.wh{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;color:var(--mut)}.wh strong{color:var(--ink);font-weight:550}
+.sb{font-size:16px;margin-top:8px;color:var(--mut);max-width:640px}
+.sc{position:relative;margin:24px 0 8px;height:34px}.sc .tr{position:absolute;left:0;right:0;bottom:0;height:10px;background:#e8ecf1;display:flex}.sc .tr i{height:100%;background:var(--c);border-right:2px solid var(--bg);width:0;transition:width .3s calc(var(--i)*.3s + .15s) cubic-bezier(.3,.6,.3,1)}.qt *{animation:none!important;transition:none!important}
+.sc u{position:absolute;bottom:0;height:18px;border-left:1px solid #8b96a6;text-decoration:none;font-size:13px;color:var(--mut)}.sc u span{position:absolute;bottom:16px;left:0;transform:translateX(-50%);white-space:nowrap}
+.sg{list-style:none}.sg li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 14px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline;animation:in .4s calc(var(--i)*.3s + .15s) both cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.sg b{font-weight:500;color:var(--c)}.sg em{font-style:normal;font-size:13px;color:var(--mut);text-align:right}
+.big{font-size:84px;line-height:.9;font-weight:250;letter-spacing:-.05em;color:var(--c)}
+.do{margin:18px 0 20px;list-style:none;counter-reset:d}.do li{counter-increment:d;padding:7px 0 7px 26px;position:relative;line-height:1.4}.do li::before{content:counter(d);position:absolute;left:0;color:var(--mut)}
+.ac{display:grid;gap:8px}.wy{display:grid;margin-top:2px}.wy button{padding:9px 0;border-bottom:1px solid var(--line)}.wy button:hover{color:var(--acc)}
+.tk{display:flex;gap:3px;height:26px;margin:20px 0 0;align-items:end}.tk i{flex:1;max-width:14px;height:14px;background:#efb1a8;animation:gr .3s calc(var(--i)*.02s) both}.tk i.y{height:26px;background:var(--red)}@keyframes gr{from{transform:scaleY(0);transform-origin:bottom}}
+table{border-collapse:collapse;width:100%}td,th{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:400;color:var(--mut);font-size:14px}.sl{overflow-x:auto}.log td{font-size:14px;white-space:nowrap;padding-block:5px}
+#fd{padding:26px 36px;font-size:15px}#fd .ro{display:grid;grid-template-columns:90px 90px 150px 1fr;gap:12px;padding:4px 0;white-space:nowrap;overflow:hidden;animation:in .2s both}
+#ts{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:13px 20px;z-index:6;display:flex;gap:18px}#ts button{text-decoration:underline;text-underline-offset:4px}
+#bk{display:none}
+.big{transition:color .25s}.pop{animation:po .3s}@keyframes po{40%{transform:scale(1.09)}}#lv b{transform-origin:0 100%}
+.stp{display:inline-block;animation:sp .42s both cubic-bezier(.2,1.5,.4,1)}@keyframes sp{from{opacity:0;transform:scale(1.7)}}
+.tx{animation:tx .5s both cubic-bezier(.2,.8,.2,1)}@keyframes tx{from{opacity:0;transform:translateY(14px)}}
+.gy i{animation:gy .55s calc(var(--i)*.018s) both cubic-bezier(.2,.8,.2,1);transform-origin:bottom}@keyframes gy{from{transform:scaleY(0)}}
+.gx .br .t{animation:gx .6s both cubic-bezier(.2,.8,.2,1);transform-origin:left}@keyframes gx{from{transform:scaleX(0)}}
+.go .mx i{animation:pi .35s calc(var(--i)*.022s) both cubic-bezier(.2,1.5,.4,1)}@keyframes pi{from{opacity:0;transform:scale(.2)}}
+</style>
+<main><section id="work"><div id="q"><div id="lv" role="group" aria-label="Уровень риска"></div><div id="fq"><input id="fU" type="search" placeholder="Запись или адрес" aria-label="Запись или адрес" list="dl"><datalist id="dl"></datalist></div><div id="ls"></div></div>
+<div id="rt"><div id="hd"><h1 id="h1"></h1><p class="m" id="hp"></p></div><div class="pl"><canvas id="cv" role="img" aria-label="Карта входов: дни по горизонтали, время суток по вертикали"></canvas></div><div id="cs" aria-live="polite"></div></div></section>
+<style>
+.pg{height:100%;overflow:auto}.in{max-width:1180px;margin:auto;padding:44px 36px 90px}.nb{display:flex;gap:64px;flex-wrap:wrap;margin:34px 0 40px}.nb b{display:block;font-size:76px;line-height:.95;font-weight:250;letter-spacing:-.045em;margin-bottom:8px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;margin-top:56px}.g2 h2,.st h2{margin-bottom:16px}.st{margin-top:76px}
+#dy{display:flex;align-items:end;height:190px;gap:4px;border-bottom:1px solid var(--ink)}#dy div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end}#dy i{display:block}.x{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-top:6px}
+.br{display:grid;grid-template-columns:150px minmax(0,1fr) 28px;gap:14px;align-items:center;width:100%;padding:7px 0;border-bottom:1px solid var(--line)}.br:hover span:first-child{color:var(--acc)}.br span:first-child{overflow:hidden;text-overflow:ellipsis}.br .t{display:flex;height:10px}
+.h{background:var(--red)}.me{background:#e3a63c}.lo{background:#c3ccd7}
+.mx{display:grid;grid-template-columns:minmax(0,320px) auto minmax(0,1fr)}.mx>*{border-bottom:1px solid var(--line);padding:11px 36px 11px 0;display:flex;align-items:center;gap:7px}.mx i{width:20px;height:20px;display:block;cursor:pointer}.mx i.h{background:var(--red)}.mx i.md{background:linear-gradient(90deg,#e3a63c 100%,#0000)}.mx i.no{border:1.5px dashed #98a2b1}.mx i:hover{outline:2px solid var(--ink);outline-offset:2px}
+.ky{display:flex;gap:26px;flex-wrap:wrap;margin:18px 0 20px;color:var(--mut)}.ky span{display:flex;align-items:center;gap:9px}.ky i{width:14px;height:14px;display:block}
+.sw{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:#fff;margin:18px 0 4px}.sw button{padding:0 20px;min-height:44px;color:var(--mut);border-radius:7px}.sw [aria-pressed=true]{background:var(--ink);color:#fff}
+#pp{height:360px;margin:14px -10px 0}.lm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}.lm p{margin-top:6px;color:var(--mut)}
+#wt td{padding-block:11px}#wt td:nth-child(1){font-weight:500;width:27%}#wt td:last-child{text-align:right;padding-right:0;width:96px;font-size:18px}#wt input{width:78px;text-align:right}
+#lb{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--ink);padding:14px 0;display:flex;gap:30px;align-items:center;flex-wrap:wrap;z-index:1}
+</style>
+<section id="sum" class="pg" hidden></section><section id="proof" class="pg" hidden></section></main>
+<style>
+dialog{border:1px solid var(--line);border-radius:12px;padding:28px;color:inherit;background:#fff;box-shadow:0 30px 80px -20px #0d142455;width:min(460px,calc(100vw - 32px));margin:80px 28px auto auto}dialog::backdrop{background:#0d142426}dialog h2{margin-bottom:8px;padding-right:44px}.cl{position:absolute;right:14px;top:14px;width:44px;height:44px;text-align:center;font-size:26px;font-weight:300;color:var(--mut);border-radius:8px}.cl:hover{background:var(--soft);color:var(--ink)}
+.op{display:grid;margin:18px 0}.op button{padding:14px 0 14px 34px;border-top:1px solid var(--line);position:relative}.op button:last-child{border-bottom:1px solid var(--line)}.op button::before{content:"";position:absolute;left:2px;top:19px;width:14px;height:14px;border-radius:50%;border:1.5px solid #98a2b1}.op [aria-pressed=true]::before{border:5px solid var(--red)}.op strong{font-weight:550;display:block}
+dialog label{display:block;color:var(--mut);margin-bottom:14px}dialog select,dialog input[type=date]{width:100%;margin-top:5px;color:var(--ink)}.rw{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;align-items:center}
+@media(max-width:900px){body{display:block;height:auto}html{height:auto}header{height:auto;flex-wrap:wrap;gap:10px 18px;padding:12px 16px 0}nav{order:3;flex:1 0 100%;height:44px;gap:22px}.rt{margin-left:auto;gap:14px;font-size:14px}.rt .b{padding:0 14px;white-space:nowrap}.lg span{display:none}
+main{overflow:visible}#work{display:flex;flex-direction:column;height:auto}#rt{order:-1;display:block}#hd{padding:20px 16px 0}h1{font-size:30px}.big{font-size:60px}.pl{height:270px}#q{border:0}#lv{padding:12px 16px 0}#fq{margin:12px 16px}#ls{padding:0 4px 40px;overflow:visible}.cg{grid-template-columns:minmax(0,1fr);gap:22px;padding:18px 16px 26px}#rt.open~*,.sel #q{display:none}#bk{display:block;margin:0 0 10px}#cs{overflow:visible}
+.pg{height:auto}.in{padding:28px 16px 70px}.g2,.lm{grid-template-columns:minmax(0,1fr);gap:36px}.nb{gap:28px}.nb b{font-size:52px}.mx{grid-template-columns:minmax(0,1fr)}.mx>:nth-child(3n+1){border:0;padding-bottom:0}.mx>:nth-child(3n+2){border:0}.sg li{grid-template-columns:40px minmax(0,1fr)}.sg em{grid-column:2;text-align:left}#wt .hd{display:none}dialog{margin:70px auto auto}#wt td:nth-child(1){width:auto}#fd{padding:18px 16px}#fd .ro{grid-template-columns:76px 60px 1fr;font-size:13px}#fd .ro span:nth-child(3){display:none}}
+</style>
+<dialog id="dA" aria-labelledby="a1"><button class="cl" aria-label="Закрыть">×</button><h2 id="a1">Атакуйте систему сами</h2><p class="m">Строки добавятся только в журнал на экране. Настоящие системы не затрагиваются.</p><div class="op" id="atK"></div><label>Под чьей записью<select id="atU"></select></label><div class="rw"><button class="b k" id="atGo">Запустить</button><button class="ln" id="atR" hidden>Убрать учебные атаки</button></div></dialog>
+<dialog id="dP" aria-labelledby="p1"><button class="cl" aria-label="Закрыть">×</button><h2 id="p1">Период</h2><div class="rw" style="margin:14px 0 18px" id="ps"></div><label>С<input type="date" id="fA"></label><label>По<input type="date" id="fB"></label><button class="b k" id="pOk">Показать</button></dialog>
+<dialog id="dU" aria-labelledby="u1"><button class="cl" aria-label="Закрыть">×</button><h2 id="u1">Журнал</h2><p id="uS"></p><p class="m" style="margin:14px 0">Можно загрузить свой CSV со столбцами time, user, result, ip, device. Файл обрабатывается здесь и никуда не отправляется.</p><input type="file" id="upF" accept=".csv,.txt" style="border:0;padding:8px 0;width:100%;height:auto" aria-label="Файл журнала"><p id="upE" class="r" role="alert"></p><div class="rw"><button class="ln" id="upB" hidden>Вернуть учебный журнал</button></div></dialog>
+<div id="tip" hidden></div><div id="ts" role="status" hidden></div>
+<script src="engine.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>

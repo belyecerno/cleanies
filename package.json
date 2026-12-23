@@ -1,0 +1,12 @@
+{
+  "name": "cleanies",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CLEANIES: выявление подозрительных входов по журналу аутентификации",
+  "scripts": {
+    "gen": "node gen.js",
+    "check": "node check.js",
+    "seeds": "node seeds.js",
+    "build": "node build.js"
+  }
+}
